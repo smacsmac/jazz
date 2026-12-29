@@ -6,6 +6,7 @@ import { ouvrirAtelier } from './editeur.js';
 import { ouvrirRue } from './rue.js';
 import { ouvrirFeuille, confirmer, message } from './feuille.js';
 import { fabriquerFichier, telecharger } from './partage.js';
+import { boutonEcran, installerEcran } from './ecran.js';
 import { adresseImage, ajouterVente, chargerImages, lireMagasin, lireVentes, menage, reprendreSecours, viderVentes } from './stockage.js';
 
 const racine = document.getElementById('app');
@@ -33,7 +34,7 @@ async function router() {
 }
 
 function magasinOuvert(m) {
-  racine.innerHTML = `<div class="ouvert"><div class="ouvert-barre"><span class="mini-pancarte est-ouvert">OUVERT</span>${m.visite
+  racine.innerHTML = `<div class="ouvert"><div class="ouvert-barre"><span class="mini-pancarte est-ouvert">OUVERT</span><span class="espace"></span>${boutonEcran('rond')}${m.visite
     ? `<a class="btn" href="#/">${icone('retour')}<span>Ma rue</span></a>`
     : `<a class="btn" href="#/m/${m.id}">${icone('modifier')}<span>Modifier</span></a>`}</div>${htmlMagasin(m, { src: adresseImage })}</div>`;
   ranger = installerVisite(racine, m, (vente) => { if (!m.visite) ajouterVente(m.id, vente).catch(console.error); });
@@ -98,6 +99,7 @@ async function caisse(m) {
 }
 
 couperSon(localStorage.getItem('mon-magasin-muet') === '1');
+installerEcran();
 addEventListener('hashchange', router);
 try {
   await reprendreSecours().catch(console.error); // avant le ménage, qui efface les images inutilisées

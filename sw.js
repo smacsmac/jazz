@@ -3,7 +3,7 @@
 const CACHE = 'mon-magasin-1';
 const FICHIERS = [
   './', 'manifest.webmanifest', 'css/polices.css', 'css/magasin.css', 'css/app.css',
-  ...['app', 'dessin', 'editeur', 'feuille', 'icones', 'images', 'modele', 'partage', 'rendu', 'rue', 'stockage', 'visite'].map((f) => `js/${f}.js`),
+  ...['app', 'camera', 'dessin', 'ecran', 'editeur', 'feuille', 'icones', 'images', 'modele', 'partage', 'rendu', 'rue', 'stockage', 'visite'].map((f) => `js/${f}.js`),
   ...['sour-gummy', 'chiffres', 'lilita-one', 'pacifico', 'patrick-hand', 'emilys-candy', 'rubik-bubbles', 'silkscreen', 'creepster'].map((f) => `polices/${f}.woff2`),
 ];
 
@@ -18,7 +18,8 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const r = await fetch(e.request);
+      // « no-cache » : redemande si le fichier a changé, pour ne pas mélanger deux versions de l'appli.
+      const r = await fetch(e.request, { cache: 'no-cache' });
       if (r.ok) cache.put(e.request, r.clone());
       return r;
     } catch (erreur) {

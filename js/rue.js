@@ -7,6 +7,7 @@ import { ouvrirFeuille, confirmer, message } from './feuille.js';
 import { miniTheme } from './editeur.js';
 import { lireFichier, installer } from './partage.js';
 import { son, couperSon } from './visite.js';
+import { avantFichier, boutonEcran } from './ecran.js';
 
 const aller = (h) => { location.hash = h; };
 const lienDe = (m) => `#/m/${m.id}${m.visite ? '/ouvert' : ''}`;
@@ -32,6 +33,7 @@ export async function ouvrirRue(racine) {
       <div class="terrain"><button type="button" class="chantier" data-nouveau><span class="affiche">${icone('plus')}<span>Construire un magasin</span></span></button></div>
     </main>
     <footer class="rue-pied">
+      ${boutonEcran('btn')}
       <button type="button" class="btn" data-recu>${icone('ouvrir')}<span>Ouvrir un magasin reçu</span></button>
       <button type="button" class="btn" data-son aria-pressed="${!muet}"><span>Sons : ${muet ? 'non' : 'oui'}</span></button>
       <button type="button" class="btn" data-parents>${icone('parents')}<span>Pour les parents</span></button>
@@ -97,7 +99,7 @@ function recevoir() {
   const champ = document.createElement('input');
   champ.type = 'file';
   champ.accept = '.html,text/html';
-  champ.hidden = true;
+  champ.className = 'hors-vue'; // pas « hidden » : certains navigateurs n'ouvrent rien pour un champ caché
   document.body.append(champ);
   champ.addEventListener('cancel', () => champ.remove());
   champ.addEventListener('change', async () => {
@@ -115,6 +117,7 @@ function recevoir() {
     proteger();
     aller(lienDe(m));
   });
+  avantFichier();
   champ.click();
 }
 

@@ -3,7 +3,9 @@ import * as M from './modele.js';
 import { esc, htmlMagasin, htmlLigne, htmlCase, htmlEnseigne, htmlFond, htmlAuvent, htmlPrix, styleMagasin, styleMotif } from './rendu.js';
 import { icone } from './icones.js';
 import { garderMagasin, garderEnUrgence, adresseImage, donneesImage } from './stockage.js';
-import { choisirPhoto, choisirEmoji, garderFichier } from './images.js';
+import { choisirEmoji, garderFichier } from './images.js';
+import { choisirPhoto } from './camera.js';
+import { boutonEcran } from './ecran.js';
 import { dessiner } from './dessin.js';
 import { message } from './feuille.js';
 
@@ -111,6 +113,7 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
       <a class="btn" href="#/">${icone('retour')}<span>Ma rue</span></a>
       <button type="button" class="rond" data-a="annuler" aria-label="Annuler">${icone('annuler')}</button>
       <button type="button" class="rond" data-a="refaire" aria-label="Refaire">${icone('refaire')}</button>
+      ${boutonEcran('rond')}
       <span class="espace"></span>
       <button type="button" class="btn large" data-a="caisse">${icone('caisse')}<span>Ma caisse</span></button>
       <button type="button" class="btn large" data-a="envoyer">${icone('envoyer')}<span>Envoyer</span></button>

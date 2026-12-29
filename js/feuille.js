@@ -36,6 +36,7 @@ export function message(texte, action) {
   el.setAttribute('role', 'status');
   el.innerHTML = `<span>${esc(texte)}</span>${action ? `<button type="button">${esc(action.nom)}</button>` : ''}`;
   if (action) el.querySelector('button').onclick = () => { el.remove(); action.faire(); };
-  document.body.append(el);
+  // Une fenêtre ouverte passe devant tout : le message doit être dedans pour se voir.
+  ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(el);
   minuterie = setTimeout(() => el.remove(), action ? 6000 : 3500);
 }

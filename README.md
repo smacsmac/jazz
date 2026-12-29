@@ -14,6 +14,10 @@ Tout est pour jouer : aucun vrai argent, aucun compte, aucun serveur.
 
 Ouvrir l'adresse dans Safari, toucher **Partager → Sur l'écran d'accueil**, et toujours utiliser cette icône. À faire **avant** de construire un magasin : l'icône et Safari ne partagent pas leurs données, et Safari peut effacer celles d'un site après sept jours sans visite.
 
+### Tablette Amazon Fire
+
+Ouvrir l'adresse dans Silk, l'ajouter aux favoris, puis toucher **Plein écran** dans la rue. Si la caméra ou les photos ne s'ouvrent pas, vérifier les autorisations de Silk dans les paramètres de la tablette.
+
 ## Où sont les données?
 
 Dans le navigateur de chaque appareil, et nulle part ailleurs. Deux enfants sur deux appareils ont donc chacune leur rue de magasins. Sur un même appareil, chacune peut construire son magasin dans la même rue.
@@ -36,7 +40,8 @@ puis ouvrir http://localhost:8000.
 | `js/rendu.js` + `css/magasin.css` | Dessine le magasin. Partagé par l'atelier, le magasin ouvert et le fichier envoyé. |
 | `js/editeur.js` | L'atelier : panneau, poignées, annuler et refaire. |
 | `js/visite.js` | Le panier, la caisse et le reçu. |
-| `js/dessin.js`, `js/images.js` | La table à dessin, les photos et les emojis. |
+| `js/dessin.js`, `js/camera.js`, `js/images.js` | La table à dessin, les photos et les emojis. |
+| `js/ecran.js` | Le bouton plein écran. |
 | `js/rue.js` | La page d'accueil. |
 | `js/partage.js` | Envoyer et recevoir un magasin. |
 | `js/stockage.js` | La sauvegarde dans le navigateur. |

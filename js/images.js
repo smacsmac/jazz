@@ -1,4 +1,4 @@
-// Choisir une image : photo, dessin ou emoji.
+// Garder une image dans l'appareil, et choisir un emoji.
 import { nouvelId } from './modele.js';
 import { garderImage } from './stockage.js';
 import { ouvrirFeuille, message } from './feuille.js';
@@ -47,22 +47,6 @@ export async function garderFichier(fichier) {
   } finally {
     URL.revokeObjectURL(url);
   }
-}
-
-export function choisirPhoto() {
-  return new Promise((ok) => {
-    const champ = document.createElement('input');
-    champ.type = 'file';
-    champ.accept = 'image/*';
-    champ.hidden = true;
-    document.body.append(champ);
-    champ.addEventListener('change', async () => {
-      champ.remove();
-      ok(champ.files[0] ? await garderFichier(champ.files[0]) : null);
-    });
-    champ.addEventListener('cancel', () => { champ.remove(); ok(null); });
-    champ.click();
-  });
 }
 
 const EMOJIS = {

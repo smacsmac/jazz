@@ -1,6 +1,10 @@
 // Petites icônes dessinées au trait, pour les boutons de l'atelier.
 const traits = {
   photo: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  image: '<path d="M4 5h16v14H4z"/><circle cx="9" cy="10" r="1.6"/><path d="m5 18 5-5 3 3 3-4 4 5"/>',
+  tourner: '<path d="M5 11a7 7 0 0 1 12-4l2 2M19 13a7 7 0 0 1-12 4l-2-2"/><path d="M19 4v5h-5M5 20v-5h5"/>',
+  agrandir: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+  reduire: '<path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/>',
   dessin: '<path d="M4 20c0-3 1-5 3-5s3 1.5 3 3-2 2-6 2z"/><path d="M9.5 15.5 19 4l2 2-9.5 11"/>',
   emoji: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.3 3 4 3s3-1 4-3"/><path d="M9 9v1M15 9v1"/>',
   texte: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
