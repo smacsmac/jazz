@@ -1,7 +1,7 @@
 // Transforme un magasin en HTML. Le même rendu sert à l'atelier (édition),
 // au magasin ouvert et au fichier qu'on envoie aux amis.
 import { POLICES, BADGES, encreSur, estVide } from './modele.js';
-import { argent } from './visite.js';
+import { argent, articleDe, htmlArticle } from './visite.js';
 import { icone } from './icones.js';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -49,31 +49,51 @@ export function htmlImage(img, src) {
 
 export const htmlPrix = (prix, monnaie) => `<span class="prix"><b>${prix === 0 ? 'Gratuit' : esc(argent(prix, monnaie))}</b></span>`;
 
-function htmlTexte(b) {
+function htmlTexte(b, ligne, article) {
   if (!b.texte.trim()) return '';
-  // Avec une image ou un prix, la première ligne devient le nom du produit.
-  const produit = b.image || b.prix !== null;
-  const [premiere, ...reste] = b.texte.split('\n');
-  const corps = produit && reste.length ? `<strong>${esc(premiere)}</strong>\n${esc(reste.join('\n'))}` : produit ? `<strong>${esc(premiere)}</strong>` : esc(b.texte);
-  return `<p class="texte t-${b.taille}">${corps}</p>`;
+  // Le premier texte d'une ligne à vendre est le nom de l'article : il est en gras, comme dans le panier.
+  const nomme = article ? ligne.boites.find((x) => x.texte.trim()) === b : b.image;
+  if (!nomme) return `<p class="texte t-${b.taille}">${esc(b.texte)}</p>`;
+  const [premiere, ...reste] = b.texte.trimStart().split('\n');
+  return `<p class="texte t-${b.taille}"><strong>${esc(premiere)}</strong>${reste.length ? `\n${esc(reste.join('\n'))}` : ''}</p>`;
+}
+
+/** Ce qu'il manque à la ligne pour être un article complet, réparti entre ses boîtes vides. */
+const BESOINS = [
+  { cle: 'image', icone: 'photo', nom: 'Image', a: (b) => b.image },
+  { cle: 'texte', icone: 'texte', nom: 'Texte', a: (b) => b.texte.trim() },
+  { cle: 'prix', icone: 'prix', nom: 'Prix', a: (b) => b.prix !== null },
+];
+function idee(b, ligne) {
+  const manque = BESOINS.filter((x) => !ligne.boites.some(x.a));
+  const vides = ligne.boites.filter(estVide), i = vides.indexOf(b);
+  const pour = i === vides.length - 1 ? manque.slice(i) : manque.slice(i, i + 1);
+  if (!pour.length || pour.length > 2) return { icone: 'plus', nom: 'Remplir' };
+  return { cle: pour[0].cle, icone: pour[0].icone, nom: pour.length > 1 ? `${pour[0].nom} et ${pour[1].nom.toLowerCase()}` : pour[0].nom };
 }
 
 export function htmlCase(b, ligne, m, { edit = false, src }) {
-  const vide = estVide(b);
+  const vide = estVide(b), article = articleDe(ligne), manque = vide && edit && idee(b, ligne);
   const fond = b.fond || m.decor.boite.fond;
   const couleurs = `--bf:${fond};--bb:${b.bord || m.decor.boite.bord};--be:${b.encre || encreSur(fond)};`;
   const haute = b.h >= Math.max(...ligne.boites.map((x) => x.h));
   const seule = b.image && !b.texte.trim() && b.prix === null;
   const contenu = vide
-    ? edit ? `<span class="a-remplir">${icone('plus')}<span>Remplir</span></span>` : ''
+    ? edit ? `<span class="a-remplir">${icone(manque.icone)}<span>${manque.nom}</span></span>` : ''
     : (b.image ? `<div class="image ${b.image.t === 'emoji' ? 'emoji' : b.cadrage}${seule ? ' seule' : ''}">${htmlImage(b.image, src)}</div>` : '')
-      + htmlTexte(b)
-      + (b.prix !== null ? `<div class="vente">${htmlPrix(b.prix, m.monnaie)}${b.badge === 'epuise' ? '' : `<button type="button" class="acheter" data-achat="${b.id}"${edit ? ' tabindex="-1"' : ''}>Acheter</button>`}</div>` : '');
-  const nom = b.texte.trim().split('\n')[0] || (vide ? 'Boîte vide' : 'Boîte');
-  return `<div class="case${haute ? ' haute' : ''}${vide ? ' vide' : ''}${b.badge === 'epuise' ? ' epuisee' : ''}" data-b="${b.id}" style="--w:${b.w.toFixed(5)};--h:${Math.round(b.h)};${couleurs}"${edit ? ` tabindex="0" role="button" aria-label="Modifier : ${esc(nom)}"` : ''}>`
+      + htmlTexte(b, ligne, article)
+      + (b.prix !== null ? `<div class="vente">${htmlPrix(b.prix, m.monnaie)}${article.epuise ? '' : `<button type="button" class="acheter" data-achat="${ligne.id}"${edit ? ' tabindex="-1"' : ''}>Acheter</button>`}</div>` : '');
+  const nom = b.texte.trim().split('\n')[0] || (vide ? `Boîte vide (${manque.nom})` : 'Boîte');
+  return `<div class="case${haute ? ' haute' : ''}${vide ? ' vide' : ''}${article?.epuise ? ' epuisee' : ''}" data-b="${b.id}"${manque?.cle ? ` data-idee="${manque.cle}"` : ''} style="--w:${b.w.toFixed(5)};--h:${Math.round(b.h)};${couleurs}"${edit ? ` tabindex="0" role="button" aria-label="Modifier : ${esc(nom)}"` : ''}>`
     + `<div class="boite">${contenu}</div>`
     + (b.badge && !vide ? `<span class="badge b-${b.badge}">${BADGES[b.badge]}</span>` : '')
     + '</div>';
+}
+
+/** L'article de cette ligne, comme les clients le verront dans leur panier. */
+export function htmlApercu(ligne, m, src) {
+  const a = articleDe(ligne);
+  return a ? htmlArticle(a, htmlImage(ligne.boites.find((b) => b.id === a.image)?.image, src), m.monnaie) : '';
 }
 
 export function htmlLigne(ligne, m, opts) {
@@ -81,10 +101,14 @@ export function htmlLigne(ligne, m, opts) {
 }
 
 export function htmlEnseigne(m, { edit = false, src }) {
+  const plein = m.logo && (m.logo.t === 'emoji' || m.logoForme === 'plein');
+  const seul = m.logo && m.logoSeul;
   const logo = m.logo
-    ? `<div class="logo f-${m.logoForme} l-${m.logoTaille} ${m.logo.t}">${htmlImage(m.logo, src)}</div>`
+    ? `<div class="logo f-${plein ? 'plein' : m.logoForme} l-${m.logoTaille} ${m.logo.t}">${htmlImage(m.logo, src)}</div>`
     : edit ? `<div class="logo f-rond l-${m.logoTaille} a-choisir">${icone('photo')}<span>Mon logo</span></div>` : '';
-  return `<header class="enseigne"${edit ? ' tabindex="0" role="button" aria-label="Modifier le logo et le nom"' : ''}>${logo}`
+  // Une image très longue ou très haute est coupée un peu, pour que l'enseigne garde une forme d'enseigne.
+  const forme = plein ? ` pleine l-${m.logoTaille}" style="--k:${Math.min(4, Math.max(0.6, m.logo.k || 1)).toFixed(4)}` : '';
+  return `<header class="enseigne${seul ? ' sans-nom' : ''}${forme}"${edit ? ' tabindex="0" role="button" aria-label="Modifier le logo et le nom"' : ''}>${logo}`
     + `<div class="noms"><h1>${esc(m.nom || (edit ? 'Mon magasin' : ''))}</h1>${m.slogan ? `<p class="slogan">${esc(m.slogan)}</p>` : ''}</div></header>`;
 }
 

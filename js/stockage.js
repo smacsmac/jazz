@@ -97,6 +97,16 @@ export async function chargerImages(m) {
     const r = await faire('images', 'readonly', (s) => s.get(id));
     if (r) enMemoire(id, r.data);
   }));
+  await mesurerLogo(m);
+}
+
+/** Trouve la forme du logo (largeur ÷ hauteur), pour que l'enseigne la suive. */
+export async function mesurerLogo(m) {
+  if (m.logo?.t !== 'img' || m.logo.k || !adresses.has(m.logo.id)) return;
+  const img = new Image();
+  img.src = adresses.get(m.logo.id);
+  await img.decode().catch(() => {});
+  if (img.naturalHeight) m.logo.k = img.naturalWidth / img.naturalHeight;
 }
 
 const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';

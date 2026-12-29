@@ -33,6 +33,7 @@ export const MOTIFS = {
 };
 export const TAILLES = { s: 'Petit', m: 'Moyen', l: 'Grand', xl: 'Géant' };
 export const BADGES = { nouveau: 'Nouveau', solde: 'Solde', vedette: 'Vedette', epuise: 'Épuisé' };
+export const FORMES_LOGO = { plein: 'Remplir l’enseigne', rond: 'Rond', carre: 'Carré', libre: 'Au complet' };
 export const MONNAIES = ['$', '€', '⭐', '🍪', '💎', '🐚'];
 export const ETIQUETTES = { carton: 'Étiquette', eclat: 'Éclat', ticket: 'Ticket', bulle: 'Bulle' };
 export const STYLES_BORD = { solid: 'Plein', dashed: 'Tirets', dotted: 'Points', double: 'Double' };
@@ -107,6 +108,25 @@ export function egaliser(ligne) {
   return ligne;
 }
 
+/** Une ligne = une chose à vendre. Son prix est dans une seule de ses boîtes. */
+export const boitePrix = (ligne) => ligne.boites.find((b) => b.prix !== null);
+
+/** Sépare une ligne qui a plusieurs prix : chaque article garde ses boîtes, à la même taille, sur sa propre ligne. */
+function unPrixParLigne(ligne) {
+  const groupes = [[]];
+  for (const b of ligne.boites) {
+    groupes.at(-1).push(b);
+    if (b.prix !== null) groupes.push([]);
+  }
+  const reste = groupes.pop(); // les boîtes après le dernier prix
+  if (groupes.length) groupes.at(-1).push(...reste); else groupes.push(reste);
+  return groupes.map((boites, i) => ({
+    id: i ? nouvelId() : ligne.id,
+    l: Math.max(0.2, ligne.l * boites.reduce((s, b) => s + b.w, 0)),
+    boites,
+  })).map(equilibrer);
+}
+
 export const estVide = (b) => !b.image && !b.texte.trim() && b.prix === null;
 
 export function* imagesDe(m) {
@@ -136,7 +156,7 @@ const court = (v) => (typeof v === 'string' && v.length > 0 && v.length <= 24 &&
 
 function image(v) {
   if (v?.t === 'emoji' && court(v.v)) return { t: 'emoji', v: v.v };
-  if (v?.t === 'img' && ident(v.id)) return { t: 'img', id: v.id, dessin: !!v.dessin };
+  if (v?.t === 'img' && ident(v.id)) return { t: 'img', id: v.id, dessin: !!v.dessin, k: nombre(v.k, 0.05, 20, null) }; // k : largeur ÷ hauteur
   return null;
 }
 
@@ -147,14 +167,16 @@ export function normaliser(m) {
   const bt = d.boite || {};
   const imageFond = image(f.image);
   return {
-    v: 1,
+    v: 2,
     id: ident(m?.id) || nouvelId(),
     nom: texte(m?.nom, 40),
     slogan: texte(m?.slogan, 80),
     merci: texte(m?.merci, 80) || 'Merci pour ta visite!',
     logo: image(m?.logo),
-    logoForme: parmi(m?.logoForme, ['rond', 'carre', 'libre'], 'rond'),
+    // Avant la version 2, le logo était toujours plus petit que l'enseigne.
+    logoForme: m?.v >= 2 ? parmi(m.logoForme, Object.keys(FORMES_LOGO), 'plein') : 'plein',
     logoTaille: parmi(m?.logoTaille, ['s', 'm', 'l'], 'm'),
+    logoSeul: !!m?.logoSeul,
     monnaie: court(m?.monnaie) || '$',
     visite: !!m?.visite,
     cree: nombre(m?.cree, 0, 1e14, Date.now()),
@@ -182,9 +204,9 @@ export function normaliser(m) {
       etiquette: parmi(d.etiquette, Object.keys(ETIQUETTES), 'carton'),
       effet: court(d.effet),
     },
-    lignes: (Array.isArray(m?.lignes) ? m.lignes : []).slice(0, 100)
+    lignes: (Array.isArray(m?.lignes) ? m.lignes : []).slice(0, 800)
       .filter((l) => Array.isArray(l?.boites) && l.boites.length)
-      .map((l) => equilibrer({
+      .flatMap((l) => unPrixParLigne(equilibrer({
         id: ident(l.id) || nouvelId(),
         l: nombre(l.l, 0.2, 1, 1),
         boites: l.boites.slice(0, MAX_BOITES).map((b) => ({
@@ -201,6 +223,6 @@ export function normaliser(m) {
           bord: couleur(b?.bord, null),
           encre: couleur(b?.encre, null),
         })),
-      })),
+      }))),
   };
 }

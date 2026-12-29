@@ -1,8 +1,8 @@
 // L'atelier : la page où on construit le magasin.
 import * as M from './modele.js';
-import { esc, htmlMagasin, htmlLigne, htmlCase, htmlEnseigne, htmlFond, htmlAuvent, htmlPrix, styleMagasin, styleMotif } from './rendu.js';
+import { esc, htmlMagasin, htmlLigne, htmlCase, htmlEnseigne, htmlFond, htmlAuvent, htmlPrix, htmlApercu, styleMagasin, styleMotif } from './rendu.js';
 import { icone } from './icones.js';
-import { garderMagasin, garderEnUrgence, adresseImage, donneesImage } from './stockage.js';
+import { garderMagasin, garderEnUrgence, adresseImage, donneesImage, mesurerLogo } from './stockage.js';
 import { choisirEmoji, garderFichier } from './images.js';
 import { choisirPhoto } from './camera.js';
 import { boutonEcran } from './ecran.js';
@@ -21,7 +21,7 @@ const nuancier = (chemin, actuel, auto = false) =>
   `<div class="teintes">${auto ? bouton(chemin, null, actuel, 'Auto', 'pastille auto') : ''}`
   + M.COULEURS.map((c) => `<button type="button" class="pastille" style="--c:${c}" data-r="${chemin}" data-v="${v(c)}" aria-pressed="${c === actuel}" aria-label="Couleur ${c}"></button>`).join('')
   + `<label class="pastille autre" aria-label="Autre couleur"${actuel && !M.COULEURS.includes(actuel) ? ` style="--c:${actuel}" data-pris` : ''}>${icone('plus')}<input type="color" data-champ="${chemin}" value="${actuel || '#00c2a8'}"></label></div>`;
-const section = (titre, corps) => `<section><h3>${titre}</h3>${corps}</section>`;
+const section = (titre, corps, cle = '') => `<section${cle ? ` data-section="${cle}"` : ''}><h3>${titre}</h3>${corps}</section>`;
 const sourcesImage = (actuelle) => `<div class="sources">
   <button type="button" data-a="photo">${icone('photo')}<span>Photo</span></button>
   <button type="button" data-a="dessin">${icone('dessin')}<span>${actuelle?.dessin ? 'Continuer' : 'Dessin'}</span></button>
@@ -33,21 +33,31 @@ export function miniTheme(id) {
   return `<span class="mini" style="${styleMagasin({ decor: d })}${styleMotif(d.fond.motif, d.fond.motifCouleur, d.fond.emoji)}"><i class="mini-auvent"></i><i class="mini-boites"><i></i><i></i></i></span><span>${t.nom}</span>`;
 }
 
+function panneauPrix(m, b, ligne) {
+  const ou = M.boitePrix(ligne);
+  if (!ou) {
+    return section('Prix de la ligne', `<button type="button" class="btn" data-r="prix" data-v="5">${icone('prix')}<span>Mettre un prix</span></button>
+      <p class="petit">Une ligne, c’est une chose à vendre. Elle a un seul prix.</p>`, 'prix');
+  }
+  return section('Prix de la ligne', `<div class="rangee"><div class="compteur"><button type="button" data-a="prix-moins" aria-label="Moins cher">${icone('moins')}</button><input inputmode="decimal" data-champ="prix" aria-label="Prix" value="${String(ou.prix).replace('.', ',')}"><span class="monnaie">${esc(m.monnaie)}</span><button type="button" data-a="prix-plus" aria-label="Plus cher">${icone('plus')}</button></div>
+      <button type="button" class="btn" data-r="prix" data-v="null">Sans prix</button></div>
+      ${ou === b ? '' : `<button type="button" class="btn" data-a="prix-ici">${icone('prix')}<span>Montrer le prix dans cette boîte</span></button>`}`, 'prix')
+    + section('Dans le panier', `<div class="apercu">${htmlApercu(ligne, m, adresseImage)}</div>`);
+}
+
 function panneauBoite(m, b, ligne) {
   const i = ligne.boites.indexOf(b), n = ligne.boites.length;
+  const premier = ligne.boites.find((x) => x.texte.trim());
   return `<div class="rangee actions">
       <button type="button" class="rond" data-a="reculer" ${i === 0 ? 'disabled' : ''} aria-label="Déplacer à gauche">${icone('gauche')}</button>
       <button type="button" class="rond" data-a="avancer" ${i === n - 1 ? 'disabled' : ''} aria-label="Déplacer à droite">${icone('droite')}</button>
       <button type="button" class="btn" data-a="doubler" ${n >= M.MAX_BOITES ? 'disabled' : ''}>${icone('copier')}<span>Copier</span></button>
       <button type="button" class="btn" data-a="enlever">${icone('poubelle')}<span>Enlever</span></button>
     </div>`
-    + section('Image', sourcesImage(b.image) + (b.image?.t === 'img' ? choix('b.cadrage', [['remplir', 'Remplir la boîte'], ['entier', 'Voir au complet']], b.cadrage) : ''))
-    + section('Texte', `<textarea data-champ="b.texte" rows="3" maxlength="600" placeholder="Le nom de ton produit, une explication…">${esc(b.texte)}</textarea>`
-      + choix('b.taille', Object.entries(M.TAILLES), b.taille))
-    + section('Prix', b.prix === null
-      ? `<button type="button" class="btn" data-r="b.prix" data-v="5">${icone('prix')}<span>Mettre un prix</span></button>`
-      : `<div class="rangee"><div class="compteur"><button type="button" data-a="prix-moins" aria-label="Moins cher">${icone('moins')}</button><input inputmode="decimal" data-champ="b.prix" aria-label="Prix" value="${String(b.prix).replace('.', ',')}"><span class="monnaie">${esc(m.monnaie)}</span><button type="button" data-a="prix-plus" aria-label="Plus cher">${icone('plus')}</button></div>
-         <button type="button" class="btn" data-r="b.prix" data-v="null">Sans prix</button></div>`)
+    + section('Image', sourcesImage(b.image) + (b.image?.t === 'img' ? choix('b.cadrage', [['remplir', 'Remplir la boîte'], ['entier', 'Voir au complet']], b.cadrage) : ''), 'image')
+    + section('Texte', `<textarea data-champ="b.texte" rows="3" maxlength="600" placeholder="${premier && premier !== b ? 'Une description…' : 'Le nom, puis une description en dessous…'}">${esc(b.texte)}</textarea>`
+      + choix('b.taille', Object.entries(M.TAILLES), b.taille), 'texte')
+    + panneauPrix(m, b, ligne)
     + section('Autocollant', choix('b.badge', [[null, 'Aucun'], ...Object.entries(M.BADGES)], b.badge))
     + section('Couleur de la boîte', nuancier('b.fond', b.fond, true))
     + section('Couleur du bord', nuancier('b.bord', b.bord, true))
@@ -58,7 +68,8 @@ function panneauEnseigne(m) {
   const d = m.decor;
   return section('Logo', sourcesImage(m.logo)
       + (m.logo ? choix('m.logoTaille', [['s', 'Petit'], ['m', 'Moyen'], ['l', 'Grand']], m.logoTaille) : '')
-      + (m.logo?.t === 'img' ? choix('m.logoForme', [['rond', 'Rond'], ['carre', 'Carré'], ['libre', 'Au complet']], m.logoForme) : ''))
+      + (m.logo?.t === 'img' ? choix('m.logoForme', Object.entries(M.FORMES_LOGO), m.logoForme) : '')
+      + (m.logo ? choix('m.logoSeul', [[false, 'Avec le nom'], [true, 'Sans le nom']], m.logoSeul) : ''))
     + section('Nom du magasin', `<input type="text" data-champ="m.nom" maxlength="40" aria-label="Nom du magasin" value="${esc(m.nom)}">`)
     + section('Petite phrase', `<input type="text" data-champ="m.slogan" maxlength="80" aria-label="Petite phrase" placeholder="Les meilleurs biscuits du quartier!" value="${esc(m.slogan)}">`)
     + section('Lettres', `<div class="polices">${Object.entries(M.POLICES).map(([k, p]) => bouton('m.decor.police', k, d.police, `<span style="font-family:'${p.famille}';font-weight:${p.titre}">${p.nom}</span>`)).join('')}</div>`)
@@ -106,7 +117,7 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
       <span class="outils-ligne"><button type="button" data-l-a="egal" title="Toutes pareilles" aria-label="Boîtes toutes pareilles">${icone('egal')}</button><button type="button" data-l-a="haut" title="Monter la ligne" aria-label="Monter la ligne"${i === 0 ? ' disabled' : ''}>${icone('haut')}</button><button type="button" data-l-a="bas" title="Descendre la ligne" aria-label="Descendre la ligne"${i === m.lignes.length - 1 ? ' disabled' : ''}>${icone('bas')}</button><button type="button" data-l-a="copier" title="Copier la ligne" aria-label="Copier la ligne">${icone('copier')}</button><button type="button" data-l-a="poubelle" title="Enlever la ligne" aria-label="Enlever la ligne">${icone('poubelle')}</button></span>
     </div>${htmlLigne(l, m, opts)}</div>`;
   const htmlConstruction = () => m.lignes.map(avecReglages).join('')
-    + `<div class="ajout"><p>Ajouter une ligne de…</p><div class="ajout-choix">${[1, 2, 3, 4, 5, 6].map((n) => `<button type="button" data-ajout="${n}" aria-label="${n} boîte${n > 1 ? 's' : ''}"><i>${'<b></b>'.repeat(n)}</i><span>${n}</span></button>`).join('')}</div></div>`;
+    + `<div class="ajout"><p>Ajouter une ligne<small>Une ligne = une chose à vendre. Combien de boîtes?</small></p><div class="ajout-choix">${[1, 2, 3, 4, 5, 6].map((n) => `<button type="button" data-ajout="${n}" aria-label="${n} boîte${n > 1 ? 's' : ''}"><i>${'<b></b>'.repeat(n)}</i><span>${n}</span></button>`).join('')}</div></div>`;
 
   racine.innerHTML = `<div class="atelier">
     <div class="barre">
@@ -201,11 +212,6 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
     if (el) el.outerHTML = htmlLigne(ligne, m, opts);
     marquerChoix();
   }
-  function redessinerCase(id) {
-    const t = trouver(id), el = caseDe(id);
-    if (t && el) el.outerHTML = htmlCase(t.b, t.ligne, m, opts);
-    marquerChoix();
-  }
   const POIGNEES = [['gauche', 'Élargir ou rétrécir par la gauche'], ['droite', 'Élargir ou rétrécir par la droite'], ['bas', 'Changer la hauteur'], ['coin', 'Changer la taille'], ['bouger', 'Échanger de place avec une autre boîte']];
   function marquerChoix() {
     for (const el of vue.querySelectorAll('.choisie')) el.classList.remove('choisie');
@@ -252,11 +258,23 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
   // ---------- Changer une valeur ----------
   function regler(chemin, valeur) {
     const [racineChemin, ...suite] = chemin.split('.');
-    const cible = racineChemin === 'b' ? trouver(sel?.id)?.b : m;
-    if (!cible) return;
-    const derniere = suite.pop();
-    suite.reduce((o, k) => o[k], cible)[derniere] = valeur;
-    if (racineChemin === 'b') redessinerCase(sel.id); else redessinerVue();
+    if (racineChemin === 'm') {
+      const derniere = suite.pop();
+      suite.reduce((o, k) => o[k], m)[derniere] = valeur;
+      redessinerVue();
+      return;
+    }
+    const t = trouver(sel?.id);
+    if (!t) return;
+    // Un changement dans une boîte peut en toucher d'autres de sa ligne : on redessine seulement celles-là.
+    const dessins = () => t.ligne.boites.map((b) => htmlCase(b, t.ligne, m, opts));
+    const avant = dessins();
+    if (racineChemin === 'prix') (M.boitePrix(t.ligne) || t.b).prix = valeur;
+    else t.b[suite[0]] = valeur;
+    dessins().forEach((html, i) => { if (html !== avant[i]) caseDe(t.ligne.boites[i].id).outerHTML = html; });
+    marquerChoix();
+    const apercu = panneau.querySelector('.apercu');
+    if (apercu) apercu.innerHTML = htmlApercu(t.ligne, m, adresseImage);
   }
 
   async function changerImage(comment, actuelle, proportion) {
@@ -270,6 +288,7 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
       const img = await changerImage(comment, m.logo, 1);
       if (!img) return;
       m.logo = img;
+      await mesurerLogo(m);
     } else {
       const { id } = sel, r = caseDe(id).getBoundingClientRect();
       const img = await changerImage(comment, trouver(id).b.image, r.width / r.height);
@@ -297,7 +316,7 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
     if (b) deplacer(ligne.boites, i, d);
     return a;
   };
-  const prixDe = (d) => { const { b } = trouver(sel.id); b.prix = Math.max(0, Math.round((b.prix + d) * 100) / 100); };
+  const changerPrix = (d) => { const b = M.boitePrix(trouver(sel.id).ligne); b.prix = Math.max(0, Math.round((b.prix + d) * 100) / 100); };
   const actions = {
     annuler: () => voyager(-1),
     refaire: () => voyager(1),
@@ -315,7 +334,7 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
     avancer: () => { memeRangee(1); return true; },
     doubler: () => {
       const { ligne, i, b } = trouver(sel.id);
-      const c = { ...M.copie(b), id: M.nouvelId() };
+      const c = { ...M.copie(b), id: M.nouvelId(), prix: null }; // un seul prix par ligne
       ligne.boites.splice(i + 1, 0, c);
       M.equilibrer(ligne);
       sel = { type: 'boite', id: c.id };
@@ -328,8 +347,13 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
       message('Boîte enlevée.', { nom: 'Annuler', faire: () => voyager(-1) });
       return true;
     },
-    'prix-moins': () => { prixDe(-1); return true; },
-    'prix-plus': () => { prixDe(1); return true; },
+    'prix-moins': () => { changerPrix(-1); return true; },
+    'prix-plus': () => { changerPrix(1); return true; },
+    'prix-ici': () => {
+      const { ligne, b } = trouver(sel.id), ou = M.boitePrix(ligne);
+      [b.prix, ou.prix] = [ou.prix, null];
+      return true;
+    },
     'motif-emoji': async () => { const e = await choisirEmoji(); if (e) { m.decor.fond.emoji = e; valider(); tout(); } },
     'effet-emoji': async () => { const e = await choisirEmoji(); if (e) { m.decor.effet = e; valider(); tout(); } },
     'fond-photo': () => fondImage('photo'),
@@ -401,7 +425,13 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
       return;
     } else {
       const c = e.target.closest('.case');
-      if (c) choisir({ type: 'boite', id: c.dataset.b });
+      if (c) {
+        const nouvelle = sel?.id !== c.dataset.b;
+        choisir({ type: 'boite', id: c.dataset.b });
+        // Une boîte vide marquée « Prix » ouvre les outils directement au prix.
+        const but = nouvelle && c.dataset.idee && panneau.querySelector(`[data-section="${c.dataset.idee}"]`);
+        if (but) { const corps = panneau.querySelector('.panneau-corps'); corps.scrollTop += but.getBoundingClientRect().top - corps.getBoundingClientRect().top - 14; }
+      }
       else if (e.target.closest('.enseigne')) choisir({ type: 'enseigne' });
       else if (e.target.closest('.scene') && !e.target.closest('.reglages, .ajout')) choisir(null);
       return;
@@ -416,7 +446,7 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
     const chemin = e.target.dataset.champ;
     if (!chemin) return;
     let val = e.target.value;
-    if (chemin === 'b.prix') {
+    if (chemin === 'prix') {
       val = parseFloat(val.replace(',', '.').replace(/[^\d.]/g, ''));
       val = Number.isFinite(val) ? Math.min(999999, Math.round(val * 100) / 100) : 0;
     }
@@ -433,7 +463,10 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
     if (!e.target.dataset.champ) return;
     valider();
     // Ne pas redessiner le panneau ici : le toucher sur « OK » qui suit serait perdu.
-    if (e.target.dataset.champ === 'b.prix') e.target.value = String(trouver(sel?.id)?.b.prix ?? '').replace('.', ',');
+    if (e.target.dataset.champ === 'prix') {
+      const t = trouver(sel?.id), ou = t && M.boitePrix(t.ligne);
+      e.target.value = String(ou?.prix ?? '').replace('.', ',');
+    }
   });
 
   ecouter(document, 'keydown', (e) => {
@@ -581,6 +614,11 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
         const [a, b] = [t.b, autre.b];
         t.ligne.boites[t.i] = { ...b, w: a.w, h: a.h };
         autre.ligne.boites[autre.i] = { ...a, w: b.w, h: b.h };
+        // Jamais deux prix dans une ligne : s'il y en avait un des deux côtés, chacun reste dans la sienne.
+        if ([t.ligne, autre.ligne].some((l) => l.boites.filter((x) => x.prix !== null).length > 1)) {
+          t.ligne.boites[t.i].prix = a.prix;
+          autre.ligne.boites[autre.i].prix = b.prix;
+        }
         valider();
         tout();
       },
@@ -597,7 +635,7 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
     if (!id && !logo) return;
     const img = await garderFichier(fichier);
     if (!img) return;
-    if (logo) m.logo = img; else if (trouver(id)) trouver(id).b.image = img;
+    if (logo) { m.logo = img; await mesurerLogo(m); } else if (trouver(id)) trouver(id).b.image = img;
     valider();
     tout();
   });

@@ -8,6 +8,25 @@ export function argent(montant, monnaie) {
   return `${n}\u00a0${monnaie}`;
 }
 
+/** Ce qu'une ligne vend : sa première image, son premier texte (le nom), tout le reste (la description) et son prix. */
+export function articleDe(ligne) {
+  const vente = ligne.boites.find((b) => b.prix !== null);
+  if (!vente) return null;
+  const [nom, ...detail] = ligne.boites.flatMap((b) => b.texte.split('\n')).map((t) => t.trim()).filter(Boolean);
+  return {
+    id: ligne.id, nom: nom || 'Article mystère', detail: detail.join('\n'), prix: vente.prix,
+    image: ligne.boites.find((b) => b.image)?.id,
+    epuise: ligne.boites.some((b) => b.badge === 'epuise'),
+  };
+}
+
+const net = (s) => { const e = document.createElement('i'); e.textContent = s; return e.innerHTML; };
+
+/** L'article tel qu'on le voit dans le panier. */
+export const htmlArticle = (a, vignette, monnaie, fin = '') =>
+  `<div class="v-article"><div class="v-vignette">${vignette || '🎁'}</div>`
+  + `<div class="v-infos"><b>${net(a.nom)}</b>${a.detail ? `<p>${net(a.detail)}</p>` : ''}<div class="v-bas"><span>${a.prix === 0 ? 'Gratuit' : net(argent(a.prix, monnaie))}</span>${fin}</div></div></div>`;
+
 let audio;
 let muet = false;
 export const couperSon = (v) => { muet = v; };
@@ -58,15 +77,13 @@ export function confettis(ou) {
  */
 export function installerVisite(racine, magasin, vendu = () => {}) {
   const enPrix = (n) => argent(n, magasin.monnaie);
-  const vignette = (id) => racine.querySelector(`[data-b="${id}"] .image`)?.innerHTML || '🎁';
+  const vignette = (a) => racine.querySelector(`[data-b="${a.image}"] .image`)?.innerHTML;
   const signe = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
   const PLUS = signe('M12 5v14M5 12h14'), MOINS = signe('M5 12h14'), X = signe('m6 6 12 12M18 6 6 18'), PANIER = signe('M3 9h18l-2 11H5zM8 9l3-5M16 9l-3-5');
-  const net = (s) => { const e = document.createElement('i'); e.textContent = s; return e.innerHTML; };
 
-  const boites = new Map(magasin.lignes.flatMap((l) => l.boites).map((b) => [b.id, b]));
-  const panier = new Map(); // id de la boîte → quantité
-  const nomDe = (b) => b.texte.trim().split('\n')[0] || 'Article mystère';
-  const total = () => [...panier].reduce((s, [id, n]) => s + Math.round(boites.get(id).prix * 100) * n, 0) / 100;
+  const articles = new Map(magasin.lignes.map(articleDe).filter((a) => a && !a.epuise).map((a) => [a.id, a]));
+  const panier = new Map(); // id de la ligne → quantité
+  const total = () => [...panier].reduce((s, [id, n]) => s + Math.round(articles.get(id).prix * 100) * n, 0) / 100;
   const nombre = () => [...panier.values()].reduce((s, n) => s + n, 0);
 
   const bouton = document.createElement('button');
@@ -88,10 +105,8 @@ export function installerVisite(racine, magasin, vendu = () => {}) {
   function montrerPanier() {
     const client = feuille.querySelector('input')?.value || '';
     const lignes = [...panier].map(([id, n]) => {
-      const b = boites.get(id);
-      return `<div class="v-article"><div class="v-vignette">${vignette(id)}</div>`
-        + `<div><b>${net(nomDe(b))}</b><span>${net(enPrix(b.prix))}</span></div>`
-        + `<div class="v-nombre"><button type="button" data-moins="${id}" aria-label="Un de moins">${MOINS}</button><output>${n}</output><button type="button" data-plus="${id}" aria-label="Un de plus">${PLUS}</button></div></div>`;
+      const a = articles.get(id);
+      return htmlArticle(a, vignette(a), magasin.monnaie, `<div class="v-nombre"><button type="button" data-moins="${id}" aria-label="Un de moins">${MOINS}</button><output>${n}</output><button type="button" data-plus="${id}" aria-label="Un de plus">${PLUS}</button></div>`);
     }).join('');
     feuille.className = 'v-feuille';
     feuille.innerHTML = `<button type="button" class="v-fermer" data-fermer aria-label="Fermer">${X}</button><div class="v-corps"><h2>Ton panier</h2>`
@@ -110,7 +125,7 @@ export function installerVisite(racine, magasin, vendu = () => {}) {
       date: Date.now(),
       client: feuille.querySelector('input').value.trim(),
       total: total(),
-      articles: [...panier].map(([id, n]) => ({ nom: nomDe(boites.get(id)), n, prix: boites.get(id).prix })),
+      articles: [...panier].map(([id, n]) => ({ nom: articles.get(id).nom, n, prix: articles.get(id).prix })),
     };
     vendu(vente);
     son('caisse');
@@ -134,7 +149,7 @@ export function installerVisite(racine, magasin, vendu = () => {}) {
 
   function clic(e) {
     const achat = e.target.closest('[data-achat]');
-    if (!achat || !boites.has(achat.dataset.achat)) return;
+    if (!achat || !articles.has(achat.dataset.achat)) return;
     ajouter(achat.dataset.achat, 1);
     son('pop');
     achat.textContent = 'Ajouté!';

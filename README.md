@@ -2,6 +2,8 @@
 
 Un jeu pour construire son propre magasin en ligne : un logo, un nom, des lignes, et dans chaque ligne autant de boîtes qu'on veut (jusqu'à 8). Chaque boîte peut contenir une photo, un dessin, un emoji, un texte, un prix, ou un peu de tout ça.
 
+Une ligne = une chose à vendre. Elle a un seul prix, montré dans la boîte de son choix. Dans le panier, on voit la première image de la ligne, son premier texte (le nom), le reste des textes (la description) et le prix. Une ligne sans prix sert à décorer ou à dire bonjour.
+
 Tout est pour jouer : aucun vrai argent, aucun compte, aucun serveur.
 
 ## Mettre en ligne (une seule fois)
@@ -17,6 +19,8 @@ Ouvrir l'adresse dans Safari, toucher **Partager → Sur l'écran d'accueil**, e
 ### Tablette Amazon Fire
 
 Ouvrir l'adresse dans Silk, l'ajouter aux favoris, puis toucher **Plein écran** dans la rue. Si la caméra ou les photos ne s'ouvrent pas, vérifier les autorisations de Silk dans les paramètres de la tablette.
+
+Dans un **profil enfant**, Amazon bloque souvent la caméra et les photos du navigateur, et l'appli n'y peut rien. À essayer : dans le profil de l'enfant, menu des adultes → Paramètres → Autres paramètres → activer l'appareil photo et la galerie. Sinon, les photos marchent dans un profil adulte; les dessins et les emojis marchent partout.
 
 ## Où sont les données?
 

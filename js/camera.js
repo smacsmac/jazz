@@ -23,7 +23,7 @@ export async function choisirPhoto() {
       <details class="aide"><summary>Rien ne s’ouvre?</summary>
         <label class="btn">${icone('ouvrir')}<span>Chercher dans les fichiers</span>${champ('')}</label>
         <p><b>Pour les parents :</b> le navigateur n’a peut-être pas la permission. Dans les paramètres de la tablette, ouvrez les applications, puis le navigateur (Silk sur une Fire), puis Autorisations. Permettez l’appareil photo et le stockage, et rechargez la page.</p>
-        <p>Dans un profil enfant, la tablette peut bloquer la caméra et les photos des sites web. Essayez dans le profil d’un parent pour le savoir.</p>
+        <p><b>Profil enfant sur une Fire :</b> Amazon bloque souvent la caméra et les photos dans le navigateur des enfants. Essayez ceci : dans le profil de l’enfant, menu des adultes, Paramètres, Autres paramètres, puis activez l’appareil photo et la galerie. Si ça ne change rien, les photos marchent seulement dans un profil adulte. Les dessins et les emojis marchent partout.</p>
       </details>`,
   });
   const aide = f.el.querySelector('.aide');
