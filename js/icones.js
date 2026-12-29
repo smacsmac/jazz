@@ -1,0 +1,38 @@
+// Petites icônes dessinées au trait, pour les boutons de l'atelier.
+const traits = {
+  photo: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  dessin: '<path d="M4 20c0-3 1-5 3-5s3 1.5 3 3-2 2-6 2z"/><path d="M9.5 15.5 19 4l2 2-9.5 11"/>',
+  emoji: '<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.3 3 4 3s3-1 4-3"/><path d="M9 9v1M15 9v1"/>',
+  texte: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
+  prix: '<path d="M3 12V4h8l10 10-8 7z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+  decor: '<path d="M5 4h12v5H5zM17 6h3v5h-9v3"/><path d="M9.5 14h3v7h-3z"/>',
+  enseigne: '<path d="M4 9h16v9H4zM8 9l4-5 4 5"/><path d="M8 13.5h8"/>',
+  envoyer: '<path d="M21 3 3 10l7 3 3 7z"/><path d="m21 3-11 10"/>',
+  caisse: '<path d="M4 13h16v7H4zM6 13l2-6h8l2 6M10 7V4h5"/><path d="M10 16.5h4"/>',
+  modifier: '<path d="m4 20 1-5L16 4l4 4L9 19z"/><path d="m13.5 6.5 4 4"/>',
+  retour: '<path d="M14 5 7 12l7 7"/>',
+  gauche: '<path d="M19 12H5m6-6-6 6 6 6"/>',
+  droite: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  haut: '<path d="M12 19V5m-6 6 6-6 6 6"/>',
+  bas: '<path d="M12 5v14m-6-6 6 6 6-6"/>',
+  annuler: '<path d="M8 5 4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-4"/>',
+  refaire: '<path d="m16 5 4 4-4 4"/><path d="M20 9H10a5 5 0 0 0 0 10h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  moins: '<path d="M5 12h14"/>',
+  copier: '<path d="M9 9h11v11H9z"/><path d="M5 15H4V4h11v1"/>',
+  poubelle: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/><path d="M10.5 11v5M13.5 11v5"/>',
+  egal: '<path d="M4 6h4.5v12H4zM10 6h4v12h-4zM15.5 6H20v12h-4.5z"/>',
+  fermer: '<path d="m6 6 12 12M18 6 6 18"/>',
+  ok: '<path d="m5 13 4.5 4.5L19 7"/>',
+  panier: '<path d="M3 9h18l-2 11H5z"/><path d="m8 9 3-5M16 9l-3-5"/>',
+  bouger: '<path d="M12 3v18M3 12h18"/><path d="m9.5 5.5 2.5-2.5 2.5 2.5M9.5 18.5l2.5 2.5 2.5-2.5M5.5 9.5 3 12l2.5 2.5M18.5 9.5 21 12l-2.5 2.5"/>',
+  gomme: '<path d="m4 15 9-10 7 6-8 9H8z"/><path d="m8.5 10 7 6"/>',
+  seau: '<path d="m4 12 8-8 8 8-7 7z"/><path d="M4 12h16M9 7 6.5 4.5"/><path d="M21 16c1 1.5 1 3 0 3s-1-1.5 0-3z"/>',
+  telecharger: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
+  ouvrir: '<path d="M4 6h6l2 2h8v11H4z"/>',
+  points: '<circle cx="5.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18.5" cy="12" r="1"/>',
+  parents: '<circle cx="8" cy="7" r="3"/><path d="M3 20c0-5 2-7 5-7s5 2 5 7"/><circle cx="17" cy="11" r="2"/><path d="M15 16c.5-.7 1.2-1 2-1 2 0 3 1.5 3 5"/>',
+};
+
+export const icone = (nom) =>
+  `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${traits[nom]}</svg>`;

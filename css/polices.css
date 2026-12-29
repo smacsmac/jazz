@@ -1,0 +1,10 @@
+@font-face { font-family: 'Sour Gummy'; font-weight: 400 800; font-display: swap; src: url(../polices/sour-gummy.woff2) format('woff2'); }
+@font-face { font-family: 'Lilita One'; font-weight: 400; font-display: swap; src: url(../polices/lilita-one.woff2) format('woff2'); }
+@font-face { font-family: 'Pacifico'; font-weight: 400; font-display: swap; src: url(../polices/pacifico.woff2) format('woff2'); }
+@font-face { font-family: 'Patrick Hand'; font-weight: 400; font-display: swap; src: url(../polices/patrick-hand.woff2) format('woff2'); }
+@font-face { font-family: 'Emilys Candy'; font-weight: 400; font-display: swap; src: url(../polices/emilys-candy.woff2) format('woff2'); }
+@font-face { font-family: 'Rubik Bubbles'; font-weight: 400; font-display: swap; src: url(../polices/rubik-bubbles.woff2) format('woff2'); }
+@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url(../polices/silkscreen.woff2) format('woff2'); }
+@font-face { font-family: 'Creepster'; font-weight: 400; font-display: swap; src: url(../polices/creepster.woff2) format('woff2'); }
+/* Doit rester après Sour Gummy : ses chiffres, en plus lisible (voir CHIFFRES dans js/modele.js). */
+@font-face { font-family: 'Sour Gummy'; font-weight: 400 800; font-display: swap; src: url(../polices/chiffres.woff2) format('woff2'); unicode-range: U+30-39; }

@@ -1,0 +1,15 @@
+Polices utilisées par ce projet, toutes sous licence SIL Open Font License 1.1 (https://openfontlicense.org).
+
+- sour-gummy : Copyright 2018 The Sour Gummy Project Authors (https://github.com/eifetx/Sour-Gummy-Fonts)
+- creepster : Copyright (c) 2011, Font Diner, Inc (diner@fontdiner.com),
+- emilys-candy : Copyright (c) 2012, Font Diner (www.fontdiner.com),
+- lilita-one : Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz), 
+- pacifico : Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+- patrick-hand : Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)
+- rubik-bubbles : Copyright 2020 The Rubik Filtered Project Authors (https://https://github.com/NaN-xyz/Rubik-Filtered)
+- silkscreen : Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen)
+- chiffres : Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+
+Modifications :
+- sour-gummy.woff2 : les apostrophes et guillemets courbes (‘ ’ et “ ”) étaient inversés ; ils sont remis dans le bon sens.
+- chiffres.woff2 : seulement les chiffres 0 à 9 de Baloo 2. Ils remplacent ceux de Sour Gummy, où le 7 ressemble trop au 1.
