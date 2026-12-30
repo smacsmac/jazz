@@ -2,7 +2,7 @@
 // Le même fichier sert de copie de sécurité.
 import { CHIFFRES, POLICES, imagesDe, normaliser, nouvelId } from './modele.js';
 import { esc, htmlMagasin } from './rendu.js';
-import { chargerImages, donneesImage, garderImage, garderMagasin, imageValide } from './stockage.js';
+import { chargerDonnees, donneesImage, garderImage, garderMagasin, imageValide } from './stockage.js';
 
 const texteDe = async (chemin) => {
   const r = await fetch(chemin);
@@ -21,7 +21,7 @@ async function policeEnData(p) {
 const nomFichier = (m) => (m.nom || 'mon magasin').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mon-magasin';
 
 export async function fabriquerFichier(m) {
-  await chargerImages(m);
+  await chargerDonnees(m);
   const polices = [...new Set([POLICES.gommette, CHIFFRES, POLICES[m.decor.police]])];
   const [css, js, ...fontes] = await Promise.all([texteDe('css/magasin.css'), texteDe('js/visite.js'), ...polices.map(policeEnData)]);
   const donnees = JSON.stringify(m).replace(/</g, '\\u003c');
@@ -75,7 +75,7 @@ export async function installer({ magasin, images }, visite) {
   magasin.logo = refaire(magasin.logo);
   magasin.decor.fond.image = refaire(magasin.decor.fond.image);
   for (const l of magasin.lignes) for (const b of l.boites) b.image = refaire(b.image);
-  Object.assign(magasin, { id: nouvelId(), visite, cree: Date.now(), maj: Date.now() });
+  Object.assign(magasin, { id: nouvelId(), a: null, visite, cree: Date.now(), maj: Date.now() });
   await garderMagasin(magasin);
   return magasin;
 }

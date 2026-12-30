@@ -35,6 +35,12 @@ const traits = {
   telecharger: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
   ouvrir: '<path d="M4 6h6l2 2h8v11H4z"/>',
   points: '<circle cx="5.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18.5" cy="12" r="1"/>',
+  lettre: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7.2 8.5 6.3 8.5-6.3"/>',
+  album: '<rect x="3" y="8" width="14" height="12" rx="2"/><path d="M7 8V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/><path d="m3.5 17.5 4-4 3.4 3.4 1.8-1.7 3.8 3.3"/>',
+  cadenas: '<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  sortir: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>',
+  recharger: '<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3.5V8h-4.5"/>',
+  camion: '<path d="M2.5 6h11v10h-11zM13.5 9.5H18l3.5 3.5v3h-8z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
   parents: '<circle cx="8" cy="7" r="3"/><path d="M3 20c0-5 2-7 5-7s5 2 5 7"/><circle cx="17" cy="11" r="2"/><path d="M15 16c.5-.7 1.2-1 2-1 2 0 3 1.5 3 5"/>',
 };
 

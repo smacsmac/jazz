@@ -2,7 +2,8 @@
 import * as M from './modele.js';
 import { esc, htmlMagasin, htmlLigne, htmlCase, htmlEnseigne, htmlFond, htmlAuvent, htmlPrix, htmlApercu, styleMagasin, styleMotif } from './rendu.js';
 import { icone } from './icones.js';
-import { garderMagasin, garderEnUrgence, adresseImage, donneesImage, mesurerLogo } from './stockage.js';
+import { garderMagasin, garderEnUrgence, adresseImage, lireMagasin, mesurerLogo } from './stockage.js';
+import { egal, fusion } from './fusion.js';
 import { choisirEmoji, garderFichier } from './images.js';
 import { choisirPhoto } from './camera.js';
 import { boutonEcran } from './ecran.js';
@@ -104,7 +105,8 @@ function panneauDecor(m, onglet) {
 
 // ---------- L'atelier ----------
 
-export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
+/** Retourne { ranger, nouvelle }. chez : chez qui on travaille, dans la barre. changePar(id) : quelqu'un d'autre a changé ce magasin. */
+export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir, chez = '', changePar = () => {} }) {
   const opts = { edit: true, src: adresseImage };
   const fin = new AbortController();
   const ecouter = (cible, type, f, o = {}) => cible.addEventListener(type, f, { signal: fin.signal, ...o });
@@ -120,11 +122,11 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
     + `<div class="ajout"><p>Ajouter une ligne<small>Une ligne = une chose à vendre. Combien de boîtes?</small></p><div class="ajout-choix">${[1, 2, 3, 4, 5, 6].map((n) => `<button type="button" data-ajout="${n}" aria-label="${n} boîte${n > 1 ? 's' : ''}"><i>${'<b></b>'.repeat(n)}</i><span>${n}</span></button>`).join('')}</div></div>`;
 
   racine.innerHTML = `<div class="atelier">
-    <div class="barre">
-      <a class="btn" href="#/">${icone('retour')}<span>Ma rue</span></a>
+    <div class="barre${chez ? ' chez-autre' : ''}">
+      <a class="btn" href="#/" aria-label="Ma rue">${icone('retour')}<span>Ma rue</span></a>
       <button type="button" class="rond" data-a="annuler" aria-label="Annuler">${icone('annuler')}</button>
       <button type="button" class="rond" data-a="refaire" aria-label="Refaire">${icone('refaire')}</button>
-      ${boutonEcran('rond')}
+      ${boutonEcran('rond')}${chez}
       <span class="espace"></span>
       <button type="button" class="btn large" data-a="caisse">${icone('caisse')}<span>Ma caisse</span></button>
       <button type="button" class="btn large" data-a="envoyer">${icone('envoyer')}<span>Envoyer</span></button>
@@ -155,8 +157,10 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
   const photo = () => JSON.stringify(m);
   const pile = [photo()];
   let pos = 0, attenteGarde, attentePhoto;
+  let aIntegrer = null; // les changements de quelqu'un d'autre, reçus pendant qu'un doigt tire une poignée
   const garder = () => {
     clearTimeout(attenteGarde);
+    if (aIntegrer) { attenteGarde = setTimeout(garder, 250); return Promise.resolve(); } // d'abord finir le geste
     attenteGarde = null;
     m.maj = Date.now();
     return garderMagasin(M.copie(m)).catch((e) => { console.error(e); message('Oups, le magasin ne s’est pas sauvegardé. Il manque peut-être de place sur l’appareil.'); });
@@ -239,6 +243,37 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
   }
   const tout = () => { redessinerVue(); redessinerPanneau(); };
 
+  // ---------- Quelqu'un d'autre change le même magasin ----------
+  /** avant : ce que l'atelier avait au moment de demander. neuf : la version du PC. Retourne vrai si ça change quelque chose. */
+  function integrer(avant, neuf) {
+    if (atelier.classList.contains('tire')) { aIntegrer = [aIntegrer?.[0] || avant, neuf]; return true; }
+    const suite = (x) => ({ ...M.normaliser(fusion(avant, x, neuf)), maj: m.maj });
+    const r = suite(m);
+    if (egal(r, { ...m })) return false;
+    // « Annuler » ne défait que mes gestes : chaque étape retenue reçoit aussi les changements des autres.
+    for (let i = 0; i < pile.length; i++) pile[i] = JSON.stringify(suite(JSON.parse(pile[i])));
+    Object.assign(m, r);
+    if (sel?.type === 'boite' && !trouver(sel.id)) sel = null;
+    redessinerVue();
+    if (m.logo?.t === 'img' && !m.logo.k) mesurerLogo(m).then(redessinerVue);
+    // On ne touche pas au panneau pendant que l'enfant y écrit.
+    if (!panneau.contains(document.activeElement) || !document.activeElement.matches('input, textarea') || !sel) redessinerPanneau();
+    return true;
+  }
+  async function nouvelle(n) {
+    if (n.quoi === 'fusion' && n.id === m.id) integrer(n.envoye, n.neuf);
+    if (n.quoi !== 'retour' && !(n.quoi === 'rue' && n.id === m.id)) return;
+    valider();
+    if (attenteGarde) await garder();
+    const avant = M.copie(m);
+    const neuf = await lireMagasin(m.id).catch(() => m);
+    if (fin.signal.aborted) return;
+    if (!neuf) {
+      location.hash = '#/';
+      addEventListener('hashchange', () => message('Ce magasin n’est plus dans la rue.'), { once: true }); // après le changement de page, qui efface les messages
+    } else if (integrer(avant, neuf)) changePar(n.de);
+  }
+
   function choisir(nouveau) {
     if (attentePhoto) valider();
     const pareil = JSON.stringify(nouveau) === JSON.stringify(sel);
@@ -279,7 +314,7 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
 
   async function changerImage(comment, actuelle, proportion) {
     if (comment === 'photo') return choisirPhoto();
-    if (comment === 'dessin') return dessiner({ depart: actuelle?.dessin ? donneesImage(actuelle.id) : null, proportion });
+    if (comment === 'dessin') return dessiner({ depart: actuelle?.dessin ? adresseImage(actuelle.id) : null, proportion });
     const e = await choisirEmoji();
     return e ? { t: 'emoji', v: e } : null;
   }
@@ -565,6 +600,7 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
       setTimeout(() => { tire = false; }, 60);
       geste.lache(ev.type === 'pointerup');
       valider();
+      if (aIntegrer) { const [avant, neuf] = aIntegrer; aIntegrer = null; integrer(avant, neuf); }
     };
     poignee.addEventListener('pointermove', bouge);
     poignee.addEventListener('pointerup', lache);
@@ -659,5 +695,5 @@ export function ouvrirAtelier(racine, m, { envoyer, caisse, ouvrir }) {
 
   boutonsHistoire();
   tout();
-  return () => { vite(); fin.abort(); };
+  return { ranger: () => { vite(); fin.abort(); }, nouvelle };
 }

@@ -1,9 +1,9 @@
 // Permet de jouer sans Internet. Le réseau passe toujours en premier,
 // donc une nouvelle version de l'appli arrive dès qu'il y a une connexion.
-const CACHE = 'mon-magasin-1';
+const CACHE = 'mon-magasin-2';
 const FICHIERS = [
-  './', 'manifest.webmanifest', 'css/polices.css', 'css/magasin.css', 'css/app.css',
-  ...['app', 'camera', 'dessin', 'ecran', 'editeur', 'feuille', 'icones', 'images', 'modele', 'partage', 'rendu', 'rue', 'stockage', 'visite'].map((f) => `js/${f}.js`),
+  './', 'manifest.webmanifest', 'css/polices.css', 'css/magasin.css', 'css/app.css', 'css/maison.css',
+  ...['album', 'app', 'camera', 'demenager', 'dessin', 'devanture', 'ecran', 'editeur', 'feuille', 'fusion', 'icones', 'images', 'lettres', 'maison', 'modele', 'partage', 'profils', 'rendu', 'rue', 'stockage', 'visite'].map((f) => `js/${f}.js`),
   ...['sour-gummy', 'chiffres', 'lilita-one', 'pacifico', 'patrick-hand', 'emilys-candy', 'rubik-bubbles', 'silkscreen', 'creepster'].map((f) => `polices/${f}.woff2`),
 ];
 
@@ -14,7 +14,10 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((n) => n.startsWith('mon-magasin-') && n !== CACHE).map((n) => caches.delete(n)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // Ce que le PC de la maison garde n'est jamais mis de côté ici : toujours la vraie réponse.
+  if (/^\/(api|images)\/|^\/health$/.test(url.pathname)) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {

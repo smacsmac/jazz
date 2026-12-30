@@ -72,10 +72,10 @@ export function confettis(ou) {
 }
 
 /**
- * Rend un magasin « ouvert » jouable. vendu(vente) est appelé à chaque achat payé.
+ * Rend un magasin « ouvert » jouable. vendu(vente) est appelé à chaque achat payé; prenom est déjà écrit dans le panier.
  * Retourne une fonction qui range tout.
  */
-export function installerVisite(racine, magasin, vendu = () => {}) {
+export function installerVisite(racine, magasin, vendu = () => {}, prenom = '') {
   const enPrix = (n) => argent(n, magasin.monnaie);
   const vignette = (a) => racine.querySelector(`[data-b="${a.image}"] .image`)?.innerHTML;
   const signe = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -103,7 +103,7 @@ export function installerVisite(racine, magasin, vendu = () => {}) {
   }
 
   function montrerPanier() {
-    const client = feuille.querySelector('input')?.value || '';
+    const client = feuille.querySelector('input')?.value ?? prenom;
     const lignes = [...panier].map(([id, n]) => {
       const a = articles.get(id);
       return htmlArticle(a, vignette(a), magasin.monnaie, `<div class="v-nombre"><button type="button" data-moins="${id}" aria-label="Un de moins">${MOINS}</button><output>${n}</output><button type="button" data-plus="${id}" aria-label="Un de plus">${PLUS}</button></div>`);

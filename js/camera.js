@@ -5,8 +5,10 @@ import { ouvrirFeuille, message } from './feuille.js';
 import { icone } from './icones.js';
 import { garderFichier } from './images.js';
 import { avantFichier } from './ecran.js';
+import { etat, maison } from './maison.js';
+import { montrerAlbum } from './album.js';
 
-const cameraIci = () => !!navigator.mediaDevices?.getUserMedia;
+export const cameraIci = () => !!navigator.mediaDevices?.getUserMedia;
 // Le vrai champ couvre tout le bouton : c'est lui que le doigt touche, pas du code qui clique à sa place.
 const champ = (plus) => `<input type="file" ${plus}>`;
 
@@ -14,7 +16,7 @@ const champ = (plus) => `<input type="file" ${plus}>`;
 export async function choisirPhoto() {
   const f = ouvrirFeuille({
     titre: 'Ajouter une photo', classe: 'petite',
-    html: `<div class="sources photo-choix">
+    html: `${maison && etat.moi ? '<div class="album-choix"></div><h3>Ou une nouvelle photo</h3>' : ''}<div class="sources photo-choix">
         ${cameraIci()
     ? `<button type="button" data-camera>${icone('photo')}<span>Prendre une photo</span></button>`
     : `<label>${icone('photo')}<span>Prendre une photo</span>${champ('accept="image/*" capture="environment"')}</label>`}
@@ -23,9 +25,13 @@ export async function choisirPhoto() {
       <details class="aide"><summary>Rien ne s’ouvre?</summary>
         <label class="btn">${icone('ouvrir')}<span>Chercher dans les fichiers</span>${champ('')}</label>
         <p><b>Pour les parents :</b> le navigateur n’a peut-être pas la permission. Dans les paramètres de la tablette, ouvrez les applications, puis le navigateur (Silk sur une Fire), puis Autorisations. Permettez l’appareil photo et le stockage, et rechargez la page.</p>
-        <p><b>Profil enfant sur une Fire :</b> Amazon bloque souvent la caméra et les photos dans le navigateur des enfants. Essayez ceci : dans le profil de l’enfant, menu des adultes, Paramètres, Autres paramètres, puis activez l’appareil photo et la galerie. Si ça ne change rien, les photos marchent seulement dans un profil adulte. Les dessins et les emojis marchent partout.</p>
+        <p><b>Profil enfant sur une Fire :</b> Amazon bloque la caméra et les photos dans le navigateur des enfants. ${maison
+    ? 'Ouvrez plutôt cette rue sur votre téléphone et ajoutez les photos dans « Album » : elles apparaissent ici, juste au-dessus.'
+    : 'Les photos marchent dans un profil adulte, ou avec la rue de la famille (voyez « Pour les parents »). Les dessins et les emojis marchent partout.'}</p>
       </details>`,
   });
+  const album = f.el.querySelector('.album-choix');
+  if (album) montrerAlbum(album, (img) => f.fermer(img));
   const aide = f.el.querySelector('.aide');
   const aider = () => { aide.open = true; aide.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
 
@@ -70,7 +76,7 @@ const PANNES = {
 };
 
 /** La caméra dans l'appli. Retourne { image } si on garde la photo, { erreur } si la caméra ne part pas. */
-async function prendrePhoto() {
+export async function prendrePhoto() {
   const f = ouvrirFeuille({
     titre: 'Prendre une photo', classe: 'camera',
     html: `<div class="viseur"><video autoplay playsinline muted></video><canvas hidden></canvas><p>La caméra s’allume… Si on te le demande, touche « Autoriser ».</p></div>

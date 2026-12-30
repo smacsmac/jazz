@@ -179,6 +179,7 @@ export function normaliser(m) {
     logoSeul: !!m?.logoSeul,
     monnaie: court(m?.monnaie) || '$',
     visite: !!m?.visite,
+    a: /^p\d$/.test(m?.a) ? m.a : null, // le profil à qui il appartient, dans la rue de la famille
     cree: nombre(m?.cree, 0, 1e14, Date.now()),
     maj: nombre(m?.maj, 0, 1e14, Date.now()),
     decor: {
